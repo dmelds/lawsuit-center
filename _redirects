@@ -18,6 +18,7 @@
 /prune_off_mission.py  /404.html  404!
 /set_footer_legal.py  /404.html  404!
 /set_intake_wording.py  /404.html  404!
+/set_name_label.py  /404.html  404!
 /utm_sweep.py  /404.html  404!
 /netlify/*  /404.html  404!
 /.github/*  /404.html  404!
