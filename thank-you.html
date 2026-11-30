@@ -439,6 +439,25 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
       <div class="vstep"><div class="vstep__num">04</div><div class="vstep__body"><h3>The reviewing firm decides</h3><p>Whether you have a case depends on your facts, and the firm that reviews them decides. You become a firm's client only when you sign an agreement with that firm. A submission does not guarantee contact, representation, or compensation.</p></div></div>
     </div>
     <p class="small-text" style="margin-top:24px;">While you wait for follow-up, do not delay if you believe a legal deadline may apply to your situation. You may also contact a licensed attorney directly.</p>
+    <!-- LC-SHARE:BEGIN -->
+    <style id="lc-share-css">
+.share-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:28px;padding:16px 18px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface);}
+.share-prompt[hidden]{display:none;}
+.share-prompt .share-prompt__ask{margin:0;font-size:15px;font-weight:600;line-height:1.4;color:var(--ink);}
+.share-prompt .btn{min-height:44px;background:transparent;font-family:inherit;cursor:pointer;}
+.share-prompt .btn:hover{background:var(--bg);}
+.share-prompt .btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.share-prompt .share-prompt__status{flex-basis:100%;margin:0;font-size:14px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere;}
+.share-prompt .share-prompt__status:empty{display:none;}
+@media (max-width:600px){.share-prompt .btn{width:100%;}}
+</style>
+    <div class="share-prompt" id="share-prompt" role="group" aria-label="Send them this form" data-copied="Link copied. Paste it into a text or an email." data-by-hand="Copy this link:" data-title="Free case review at Lawsuit Center" hidden>
+      <p class="share-prompt__ask">Know someone else in the same situation?</p>
+      <button type="button" class="btn btn--ghost" id="share-prompt-btn">Send them this form</button>
+      <p class="share-prompt__status" id="share-prompt-status" role="status" aria-live="polite"></p>
+    </div>
+    <script src="/share-prompt.js" defer></script>
+    <!-- LC-SHARE:END -->
   </div>
 </section>
 
