@@ -1,0 +1,90 @@
+name: Name Label
+
+# Sets the Name field's label to "First and last name" on every form
+# ("Nombre y apellido" on the /es/ pages). form-validation.js rejects a
+# one-word name, and the old labels ("Name", "Your Name", "Your name") did
+# not say so. See set_name_label.py for the reasoning and the exact rule.
+#
+# Dispatch only: run it from the Actions tab, read the dry-run summary in the
+# log, then run again with apply = true. The branch input defaults to main.
+#
+# The script is idempotent. A rerun on a swept tree reports zero pages changed.
+# To change the wording, edit LABEL_EN or LABEL_ES in set_name_label.py and run
+# with apply = true.
+#
+# The commit carries [skip lastmod] [skip actions]: a field label is not page
+# content, so no page's sitemap lastmod moves. Netlify still builds the commit.
+#
+# It also runs a dry run on the 1st of each month. That run never writes
+# anything; it fails on purpose when a form carries a different label, which
+# is how a form built from an old donor gets caught.
+
+on:
+  schedule:
+    - cron: '47 12 1 * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Write changes and commit (leave false for a dry run)'
+        type: boolean
+        default: false
+      branch:
+        description: 'Branch to commit to'
+        type: string
+        default: main
+
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.branch || 'main' }}
+
+      - name: Dry run
+        run: |
+          set -o pipefail
+          python3 set_name_label.py | tee /tmp/name-label.log
+
+      - name: Fail the monthly check if a form carries a different label
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          if grep -q '^  0 pages would change' /tmp/name-label.log && grep -q '^  0 pages with problems' /tmp/name-label.log; then
+            echo "Every form carries the current Name label."
+            exit 0
+          fi
+          echo "::error::Forms carry an old Name label. Run this workflow with apply = true on main."
+          sed -n '1,8p' /tmp/name-label.log
+          exit 1
+
+      - name: Apply
+        if: ${{ inputs.apply }}
+        run: python3 set_name_label.py --apply
+
+      - name: Commit
+        if: ${{ inputs.apply }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git add '*.html'
+          git commit -m "Set the Name field label to First and last name [skip lastmod] [skip actions]"
+          for attempt in 1 2 3 4 5; do
+            if git push; then
+              exit 0
+            fi
+            git pull --rebase origin "${{ inputs.branch || 'main' }}"
+            sleep $((attempt * 3))
+          done
+          exit 1
