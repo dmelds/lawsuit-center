@@ -51,7 +51,8 @@ jobs:
               echo "source=lawsuitinformer" >> "$GITHUB_OUTPUT"
               echo "partner=lawsuit.center" >> "$GITHUB_OUTPUT"
               ;;
-            */lawsuits-center)
+            # Repo was renamed lawsuits-center -> lawsuit-center; match both.
+            */lawsuit-center|*/lawsuits-center)
               echo "source=lawsuitcenter" >> "$GITHUB_OUTPUT"
               echo "partner=lawsuitinformer.com" >> "$GITHUB_OUTPUT"
               ;;
