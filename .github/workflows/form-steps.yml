@@ -1,0 +1,101 @@
+name: Form Steps
+
+# Shows every claimant intake form as two or three short screens and gives it
+# one consent box. See form_steps.py for the data behind it and the exact
+# rule, and the header of form-steps.js for how the screens work beside
+# form-validation.js and lead-events.js.
+#
+# Dispatch only: run it from the Actions tab, read the dry-run summary in the
+# log, then run again with apply = true. The branch input defaults to staging,
+# so the first applied run can be looked at on the staging site before the
+# same run is made on main.
+#
+# Apply runs two scripts in order: form_steps.py, then add_attribution.py,
+# which sets consent_version on every form whose consent wording changed.
+#
+# Both scripts are idempotent. A rerun on a swept tree reports zero pages
+# changed.
+#
+# depo-provera-case-review is held until Dec 19, 2026 (HOLD in form_steps.py)
+# because its title test runs through Dec 18. The first applied run on or
+# after Dec 19 picks it up.
+#
+# The commit carries [skip lastmod] [skip actions]: how a form is laid out is
+# not page content, so no page's sitemap lastmod moves. Netlify still builds
+# the commit.
+#
+# It also runs a dry run on the 20th of each month. That run never writes
+# anything; it fails on purpose when a form is waiting to be swept, which is
+# how the held Depo form and any form built from an old donor get caught.
+
+on:
+  schedule:
+    - cron: '53 12 20 * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Write changes and commit (leave false for a dry run)'
+        type: boolean
+        default: false
+      branch:
+        description: 'Branch to commit to'
+        type: string
+        default: staging
+
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.branch || 'main' }}
+
+      - name: Dry run
+        run: |
+          set -o pipefail
+          python3 form_steps.py | tee /tmp/form-steps.log
+
+      - name: Fail the monthly check if a form is waiting to be swept
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          if grep -q '^  0 pages would change' /tmp/form-steps.log && grep -q '^  0 pages with problems' /tmp/form-steps.log; then
+            echo "Every intake form in scope is swept."
+            exit 0
+          fi
+          echo "::error::Intake forms are waiting for the form steps sweep. Run this workflow with apply = true on main."
+          sed -n '1,12p' /tmp/form-steps.log
+          exit 1
+
+      - name: Apply
+        if: ${{ inputs.apply }}
+        run: |
+          python3 form_steps.py --apply
+          python3 add_attribution.py --apply
+
+      - name: Commit
+        if: ${{ inputs.apply }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git add '*.html'
+          git commit -m "Show intake forms as short screens with one consent box [skip lastmod] [skip actions]"
+          for attempt in 1 2 3 4 5; do
+            if git push; then
+              exit 0
+            fi
+            git pull --rebase origin "${{ inputs.branch || 'main' }}"
+            sleep $((attempt * 3))
+          done
+          exit 1
