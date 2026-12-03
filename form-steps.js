@@ -1,6 +1,6 @@
 /* Lawsuit Center form steps. form_steps v1.
  *
- * Shows a claimant intake form as two or three short screens on any device:
+ * Shows a claimant intake form as two or three short screens ON PHONES:
  *
  *   1  the situation question, as tap rows in place of the phone's pop-up list
  *   2  the questions about what happened
@@ -11,6 +11,14 @@
  * is still one submission. A form opts in with data-lc-steps on its <form>
  * tag, which form_steps.py writes. With this script blocked or missing, the
  * form shows as the one long page it is in the HTML.
+ *
+ * Desktop and tablet visitors get that same one long page. ONLY_WHEN below
+ * is the media query that decides, read once when the page loads: a window
+ * narrower than 768px, or a touch device turned sideways. Over Oct 5 to
+ * Dec 2, 2026, 16 of 32 desktop visitors who started a form finished it
+ * against 8 of 37 on phones, so the desktop form is left as it is and serves
+ * as the comparison for reading whether the screens helped. Set ONLY_WHEN to
+ * "" to show the screens on every device.
  *
  * Why: in the form_step data for Nov 17 to Dec 2, 2026, 19 US phone visitors
  * touched a form and 2 sent it. Ten of the other 17 left within the first
@@ -53,6 +61,7 @@
 (function () {
   "use strict";
 
+  var ONLY_WHEN = "(max-width: 767px), (max-height: 500px) and (pointer: coarse)";
   var STORE_PREFIX = "lc_form:";
   var EVENT = "form_screen";
   var GTAG_POLL_MS = 250;
@@ -510,6 +519,12 @@
     started = true;
     var forms = document.querySelectorAll("form[data-lc-steps]");
     if (!forms.length) return;
+    if (ONLY_WHEN) {
+      /* A browser that cannot answer the question keeps the long page. */
+      var fits = false;
+      try { fits = !!(window.matchMedia && window.matchMedia(ONLY_WHEN).matches); } catch (e0) {}
+      if (!fits) return;
+    }
     var style = document.createElement("style");
     style.id = "lc-form-steps-css";
     style.textContent = CSS;

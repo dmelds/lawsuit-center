@@ -656,6 +656,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
         netlify-honeypot="bot-field"
         action="/thank-you"
         class="form"
+    data-lc-steps="1"
       >
         <input type="hidden" name="form-name" value="mesothelioma-case-review" />
         <!-- LC-ATTR:BEGIN -->
@@ -666,7 +667,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
 <input type="hidden" name="utm_term" value="" />
 <input type="hidden" name="page_referrer" value="" />
 <input type="hidden" name="landing_page" value="" />
-<input type="hidden" name="consent_version" value="cv1-8fd7eab617" />
+<input type="hidden" name="consent_version" value="cv1-0e21f54feb" />
 <!-- LC-ATTR:END -->
         <p style="display:none;">
           <label>Do not fill this out if you are human: <input name="bot-field" /></label>
@@ -744,19 +745,12 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
         </div>
 
         <label class="checkbox-row">
-          <input type="checkbox" name="legal-understanding" value="yes" required />
+          <input type="checkbox" name="agree-and-consent" value="yes" required />
           <span>
-            I understand that submitting this form does not make me a client of David Meldofsky or of any law firm.
+            I agree that Lawsuit Center and participating law firms may call, text, or email me about my request, including autodialed or prerecorded calls. This does not make me a client of David Meldofsky or any law firm.
           </span>
         </label>
-
-        <label class="checkbox-row">
-          <input type="checkbox" name="contact-consent" value="yes" required />
-          <span>
-            I consent to being contacted by Lawsuit Center and participating law firms by phone, including autodialed calls and prerecorded voice messages, email, or text message about my case review request. Consent is not
-            a condition of any service. Message and data rates may apply. Reply STOP to opt out.
-          </span>
-        </label>
+        <p class="form-note consent-terms">Consent is not a condition of any service. Message and data rates may apply. Reply STOP to opt out.</p>
 
         <div data-netlify-recaptcha="true"></div>
         <p class="form-note">Having trouble with the verification step above? Call <a href="tel:+18009569876" class="form-phone">(800) 956-9876</a> (calls are recorded) or reach us through our <a href="contact" style="color:var(--amber-bright);">contact page</a> and we will follow up about your case review request.</p>
@@ -985,6 +979,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
 
 <script src="/lead-events.js" defer></script>
 <script src="/lead-attribution.js" defer></script>
+<script src="/form-steps.js" defer></script>
 <!-- LC-LIGHT-JS:BEGIN -->
 <script>
 (function () {
