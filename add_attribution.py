@@ -18,10 +18,14 @@ For every form carrying data-netlify (or the bare `netlify` attribute):
       utm_source utm_medium utm_campaign utm_content utm_term
       page_referrer landing_page consent_version
   * sets consent_version to a fingerprint of the consent wording inside that
-    form: the checkbox labels for contact-consent / agree-and-consent and the
-    .form-fineprint paragraph, whitespace-normalized, SHA-256, first 10 hex,
-    prefixed cv1-. Change the wording and the fingerprint changes. A form with
-    no consent wording at all gets cv1-none, which the desk shows as such.
+    form: the checkbox labels for contact-consent / agree-and-consent, the
+    .consent-terms line under the consent box where a form has one (the forms
+    form_steps.py has moved to one consent box), and the .form-fineprint
+    paragraph, whitespace-normalized, SHA-256, first 10 hex, prefixed cv1-.
+    Change the wording and the fingerprint changes. A form with no consent
+    wording at all gets cv1-none, which the desk shows as such. A form with
+    no .consent-terms line fingerprints exactly as it did before that line
+    existed.
   * loads /lead-attribution.js (defer) before the LC-LIGHT-JS block on every
     page that has that anchor, form page or not, so first-touch attribution is
     captured on the page the visitor lands on and carried to the form.
@@ -65,6 +69,7 @@ FINEPRINT = re.compile(r'<p\b[^>]*class="[^"]*form-fineprint[^"]*"[^>]*>(.*?)</p
 CONSENT_LABEL = re.compile(
     r'<label\b[^>]*>\s*<input\b[^>]*\bname="(?:contact-consent|agree-and-consent)"[^>]*>\s*<span\b[^>]*>(.*?)</span>',
     re.I | re.S)
+CONSENT_TERMS = re.compile(r'<p\b[^>]*class="[^"]*\bconsent-terms\b[^"]*"[^>]*>(.*?)</p>', re.I | re.S)
 ATTR_BLOCK = re.compile(re.escape(MARK_BEGIN) + r'.*?' + re.escape(MARK_END) + r'\n?', re.S)
 CV_VALUE = re.compile(r'name="consent_version"\s+value="([^"]*)"')
 
@@ -75,6 +80,7 @@ def text_of(fragment):
 
 def consent_fingerprint(form_body):
     parts = [text_of(m.group(1)) for m in CONSENT_LABEL.finditer(form_body)]
+    parts += [text_of(m.group(1)) for m in CONSENT_TERMS.finditer(form_body)]
     parts += [text_of(m.group(1)) for m in FINEPRINT.finditer(form_body)]
     parts = [p for p in parts if p]
     if not parts:
