@@ -3,11 +3,15 @@
 # No Content-Security-Policy yet: the case-review forms load Google
 # reCAPTCHA and Netlify injects its own form handling, so a policy needs
 # to be tested against a live submission before it ships.
+# microphone=(self) since 12/3/26: voice-input.js (the "Speak instead"
+# button on afff-case-review) needs the page's own microphone. Pages from
+# other sites framed here still get none. microphone=() blocked the button
+# with a not-allowed error before the visitor was ever asked.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(self), geolocation=()
 
 # perf:cache-policy
 /fonts/*

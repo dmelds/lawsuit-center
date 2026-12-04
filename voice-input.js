@@ -1,4 +1,8 @@
-/* Lawsuit Center voice input. voice_input v1.
+/* Lawsuit Center voice input. voice_input v2.
+ *
+ * v2, Dec 3, 2026: a blocked microphone resets the button at once. Needs
+ * microphone=(self) in _headers; the site sent microphone=() until then,
+ * which blocked every tap with not-allowed.
  *
  * Adds a "Speak instead" button under a form's description box, so a visitor
  * can say what happened instead of typing it. A textarea opts in with the
@@ -199,6 +203,17 @@
         failed = true;
         status.textContent = (code === "not-allowed" || code === "service-not-allowed") ? TEXT.blocked : TEXT.failed;
         report({ lead_form: formName, voice_action: "error", voice_error: code });
+        /* Chrome for Android does not always send end after a blocked
+           microphone, which left the button reading "Listening". The button
+           resets here, and the end that may follow is ignored. */
+        var dead = rec;
+        rec = null;
+        show(false);
+        if (dead) {
+          dead.onresult = null;
+          dead.onend = null;
+          try { dead.abort(); } catch (e) {}
+        }
       };
       rec.onend = finish;
 
