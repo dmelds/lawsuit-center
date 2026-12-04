@@ -52,7 +52,7 @@
     "description": "Request an AFFF firefighting foam case review through Lawsuit Center.",
     "url": "https://lawsuit.center/afff-case-review",
     "datePublished": "2026-04-11",
-    "dateModified": "2026-11-26",
+    "dateModified": "2026-12-03",
     "author": { "@type": "Person", "name": "David Meldofsky", "jobTitle": "Attorney", "url": "https://lawsuit.center/david-meldofsky" },
     "publisher": {
       "@type": "Organization",
@@ -455,7 +455,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
     <div class="actions">
       <a href="#case-review-form" class="btn btn--amber btn--lg">Skip to Form ↓</a>
     </div>
-    <p class="meta">Published <time datetime="2026-04-11">April 11, 2026</time> &middot; Updated <time datetime="2026-11-26">November 26, 2026</time>.</p>
+    <p class="meta">Published <time datetime="2026-04-11">April 11, 2026</time> &middot; Updated <time datetime="2026-12-03">December 3, 2026</time>.</p>
     <p class="meta">
       Free initial review · No obligation · No attorney-client relationship is formed by submitting this form.
     </p>
@@ -578,7 +578,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
             What was the role, work site, base, airport, or community? When did exposure occur?
             Any diagnosis received? Approximate years of exposure or service help.
           </p>
-          <textarea id="summary" name="summary" rows="7" aria-describedby="summary-note summary-warning" required></textarea>
+          <textarea id="summary" name="summary" rows="7" aria-describedby="summary-note summary-warning" required data-lc-voice></textarea>
           <p id="summary-warning" class="form-note">
             Please do not include Social Security numbers, financial account numbers, full medical
             records, or highly sensitive personal information.
@@ -962,6 +962,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
 <script src="/lead-events.js" defer></script>
 <script src="/lead-attribution.js" defer></script>
 <script src="/form-steps.js" defer></script>
+<script src="/voice-input.js" defer></script>
 <!-- LC-LIGHT-JS:BEGIN -->
 <script>
 (function () {
