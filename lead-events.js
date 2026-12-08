@@ -1,4 +1,4 @@
-/* Lawsuit Center lead events. lead_events v4.
+/* Lawsuit Center lead events. lead_events v5.
  *
  * The intake form lives here, so a completed submission is the only true
  * conversion in the two-site funnel. This script records it as generate_lead
@@ -93,6 +93,20 @@
  *
  * The step listeners register after capture(), so they see the same
  * defaultPrevented flag and the two agree on whether a post went out.
+ *
+ * TRACE (v5, 12/8/26). GA4 hears nothing from a visitor whose browser blocks
+ * Google Analytics, and on 12/7 and 12/8 claimants on phones reached the Lead
+ * Desk with no GA4 event at all. So every form_step event is also kept in the
+ * page, and when a visitor who touched a form leaves the page or posts it,
+ * the whole list goes to Center's own server at
+ * /.netlify/functions/form-trace (navigator.sendBeacon, same origin, so a
+ * blocker aimed at Google does not stop it). That function adds phone,
+ * tablet or desktop from the browser string, drops crawlers, and hands the
+ * trace to the Lead Desk, which loads it to BigQuery as desk.form_traces.
+ * A trace carries the same field names, timings and rule names as form_step
+ * and nothing more: no value, no IP address, no browser string. trace_id is
+ * random per page load, so a second beacon from the same page replaces the
+ * first. ga says whether Google's library had loaded when the trace was sent.
  *
  * Not every named form on this site is a claim. The contact form, the law firm
  * sponsorship inquiry, and the retainer review all post to the same thank-you
@@ -210,6 +224,52 @@
     }
   }
 
+  /* ---- trace (v5): the same steps, kept in the page for Center's own server ---- */
+  var TRACE_URL = "/.netlify/functions/form-trace";
+  var TRACE_LIMIT = 120;
+  var traces = {};    /* form name -> { slot, ev: [] } */
+  var traceId = (function () {
+    var s = "";
+    try {
+      var a = new Uint8Array(8);
+      window.crypto.getRandomValues(a);
+      for (var i = 0; i < a.length; i++) s += ("0" + a[i].toString(16)).slice(-2);
+    } catch (e) {
+      s = (Date.now().toString(16) + Math.random().toString(16).slice(2) + "0000000000000000").slice(0, 16);
+    }
+    return s;
+  })();
+
+  function traceAdd(p) {
+    var form = p.lead_form || "unknown";
+    var t = traces[form] || (traces[form] = { slot: p.lead_slot || "direct", ev: [] });
+    if (t.ev.length >= TRACE_LIMIT) return;
+    var e = { a: p.step_action, f: p.step_field, t: p.step_at };
+    if (p.step_seconds != null) e.s = p.step_seconds;
+    if (p.step_error) e.e = p.step_error;
+    if (p.step_fields) e.n = p.step_fields;
+    if (p.step_recaptcha) e.r = p.step_recaptcha;
+    if (p.step_attempt != null) e.k = p.step_attempt;
+    if (p.step_filled != null) e.d = p.step_filled;
+    if (p.step_total != null) e.o = p.step_total;
+    t.ev.push(e);
+  }
+
+  function traceSend(form) {
+    var t = traces[form];
+    if (!t || !t.ev.length) return;
+    var body = JSON.stringify({
+      v: 1, id: traceId, form: form, page: location.pathname, slot: t.slot,
+      ga: !!(window.google_tag_manager || window.google_tag_data), ev: t.ev
+    });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(TRACE_URL, new Blob([body], { type: "text/plain" }))) return;
+    } catch (e) {}
+    try {
+      fetch(TRACE_URL, { method: "POST", body: body, keepalive: true, headers: { "Content-Type": "text/plain" } });
+    } catch (e) {}
+  }
+
   /* ---- steps: runs on a form page, records where a visitor stops ---- */
   var stepQueue = [];
   var stepSeq = 0;
@@ -236,6 +296,7 @@
     stepSeq += 1;
     params.step_seq = stepSeq;
     params.step_at = seconds(pageStart);
+    try { traceAdd(params); } catch (e) {}
     stepQueue.push(params);
     if (typeof window.gtag === "function") { flushSteps(); return; }
     /* gtag loads late through snippet injection. Each new event restarts the
@@ -501,6 +562,7 @@
         step_filled: filledCount(),
         step_total: order.length
       });
+      traceSend(formName);
     });
 
     /* The reCAPTCHA box is a cross-origin frame, so it raises no focus event
@@ -546,6 +608,7 @@
         step_total: order.length,
         step_attempt: attempts
       });
+      traceSend(formName);
     }
 
     document.addEventListener("visibilitychange", function () {
