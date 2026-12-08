@@ -52,6 +52,10 @@
  * Reports GA4 event form_screen when a visitor moves between screens:
  * lead_form, screen (the one arrived at), screen_total, screen_dir (next or
  * back) and screen_at (seconds since page load). No field value is sent.
+ * Since 12/8/26 the same move also raises the DOM event lc-screen on the
+ * form (detail: screen, total, dir), which lead-events.js v6 adds to the
+ * form trace Center's own server receives, so a reader whose browser blocks
+ * Google Analytics still shows the screens they moved between.
  *
  * Answers are kept in sessionStorage under lc_form:<form name> so that a
  * visitor who switches apps and comes back to a reloaded tab keeps them.
@@ -411,6 +415,9 @@
         screen_dir: dir,
         screen_at: Math.max(0, Math.round((Date.now() - pageStart) / 1000))
       });
+      try {
+        form.dispatchEvent(new CustomEvent("lc-screen", { detail: { screen: n, total: total, dir: dir } }));
+      } catch (e3) {}
     }
 
     /* ---- keeping answers across a reload of the same tab ---- */

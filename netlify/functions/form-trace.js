@@ -21,7 +21,9 @@
 const MAX_BODY = 16384;
 const MAX_EVENTS = 120;
 const TIMEOUT_MS = 5000;
-const ACTIONS = new Set(["view", "enter", "filled", "empty", "error", "submit_blocked", "submit_sent", "leave_page"]);
+// reenter, screen_next and screen_back since lead-events.js v6 (12/8/26).
+const ACTIONS = new Set(["view", "enter", "reenter", "filled", "empty", "error", "submit_blocked", "submit_sent",
+  "leave_page", "screen_next", "screen_back"]);
 const RECAPTCHA = new Set(["solved", "unsolved", "not_loaded", "none"]);
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|python|curl|wget|httpclient/i;
 
@@ -62,7 +64,7 @@ function clean(raw) {
     if (e.e != null) { const r = str(e.e, /^[a-z0-9_-]{1,40}$/, 40); if (r) out.e = r; }
     if (e.n != null) { const n = str(e.n, /^[A-Za-z0-9_,-]{1,100}$/, 100); if (n) out.n = n; }
     if (e.r != null && RECAPTCHA.has(e.r)) out.r = e.r;
-    for (const k of ["k", "d", "o"]) if (e[k] != null && int(e[k]) !== null) out[k] = e[k];
+    for (const k of ["k", "d", "o", "c"]) if (e[k] != null && int(e[k]) !== null) out[k] = e[k];
     ev.push(out);
   }
   return {

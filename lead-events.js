@@ -1,4 +1,4 @@
-/* Lawsuit Center lead events. lead_events v5.
+/* Lawsuit Center lead events. lead_events v6.
  *
  * The intake form lives here, so a completed submission is the only true
  * conversion in the two-site funnel. This script records it as generate_lead
@@ -107,6 +107,17 @@
  * and nothing more: no value, no IP address, no browser string. trace_id is
  * random per page load, so a second beacon from the same page replaces the
  * first. ga says whether Google's library had loaded when the trace was sent.
+ *
+ * TRACE MOVES (v6, 12/8/26). Two things a reader does inside a form reached
+ * neither GA4's form_step nor the trace: moving between the phone screens of
+ * form-steps.js (its Continue and Back buttons), and going back into a field
+ * already visited. form-steps.js reports a screen move to GA4 as form_screen
+ * and, since 12/8/26, also raises the DOM event lc-screen on the form; this
+ * file adds it to the trace as screen_next or screen_back, field "screen",
+ * with c the screen arrived at and o the number of screens. A reader who
+ * leaves one field for another and then returns to the first adds reenter
+ * for that field. Both go to the trace only, so GA4's form_step counts and
+ * the views built on them do not change.
  *
  * Not every named form on this site is a claim. The contact form, the law firm
  * sponsorship inquiry, and the retainer review all post to the same thank-you
@@ -224,7 +235,7 @@
     }
   }
 
-  /* ---- trace (v5): the same steps, kept in the page for Center's own server ---- */
+  /* ---- trace (v5, moves since v6): the same steps, kept in the page for Center's own server ---- */
   var TRACE_URL = "/.netlify/functions/form-trace";
   var TRACE_LIMIT = 120;
   var traces = {};    /* form name -> { slot, ev: [] } */
@@ -252,6 +263,7 @@
     if (p.step_attempt != null) e.k = p.step_attempt;
     if (p.step_filled != null) e.d = p.step_filled;
     if (p.step_total != null) e.o = p.step_total;
+    if (p.step_screen != null) e.c = p.step_screen;
     t.ev.push(e);
   }
 
@@ -419,12 +431,30 @@
       step(params);
     }
 
+    /* A step for the trace only (v6): GA4's form_step never gets it. */
+    function traceOnly(action, name, extra) {
+      var params = {
+        lead_form: formName,
+        lead_slot: slot,
+        step_action: action,
+        step_field: name,
+        step_at: seconds(pageStart)
+      };
+      if (extra) for (var k in extra) if (extra.hasOwnProperty(k)) params[k] = extra[k];
+      try { traceAdd(params); } catch (e) {}
+    }
+
     function enter(name) {
       var f = slotFor(name);
+      var from = current;
       touched = true;
       current = name;
       f.since = Date.now();
-      if (f.entered) return;
+      if (f.entered) {
+        /* Back in a field visited before, coming from a different one. */
+        if (from && from !== name) traceOnly("reenter", name);
+        return;
+      }
       f.entered = true;
       send("enter", name);
     }
@@ -447,6 +477,17 @@
       }
       if (recaptchaBox()) slotFor("recaptcha");
     })();
+
+    /* form-steps.js moved the reader to another screen (Continue or Back). */
+    form.addEventListener("lc-screen", function (event) {
+      var d = event.detail || {};
+      if (!d.screen) return;
+      touched = true;
+      traceOnly(d.dir === "back" ? "screen_back" : "screen_next", "screen", {
+        step_screen: d.screen,
+        step_total: d.total
+      });
+    });
 
     form.addEventListener("focusin", function (event) {
       var name = fieldOf(event.target);
