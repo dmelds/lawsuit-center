@@ -13,6 +13,26 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(self), geolocation=()
 
+# Court filings (AI litigation cluster)
+# Canonical points each filing PDF at its case page so Google credits the page,
+# which carries the case review form. No X-Robots-Tag: a court filing can earn
+# its own links. grant-v-openai-complaint.pdf has no rule yet: no Center page
+# covers that case (two Informer pages link it).
+/case-filings/gourley-v-openai-complaint.pdf
+  Link: <https://lawsuit.center/gourley-v-openai-lawsuit>; rel="canonical"
+/case-filings/jean-doe-v-openai-complaint-redacted.pdf
+  Link: <https://lawsuit.center/jean-doe-v-openai-lawsuit>; rel="canonical"
+/case-filings/jean-doe-v-openai-pseudonym-motion.pdf
+  Link: <https://lawsuit.center/jean-doe-v-openai-lawsuit>; rel="canonical"
+/case-filings/morales-v-openai-complaint.pdf
+  Link: <https://lawsuit.center/morales-v-openai-lawsuit>; rel="canonical"
+/case-filings/nadia-n-v-openai-complaint.pdf
+  Link: <https://lawsuit.center/nadia-n-v-openai-lawsuit>; rel="canonical"
+/case-filings/rushlow-v-altman-complaint.pdf
+  Link: <https://lawsuit.center/rushlow-v-altman-lawsuit>; rel="canonical"
+/case-filings/winters-v-openai-complaint.pdf
+  Link: <https://lawsuit.center/winters-v-openai-lawsuit>; rel="canonical"
+
 # perf:cache-policy
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
