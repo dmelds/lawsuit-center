@@ -53,7 +53,7 @@
     "description": "Request a talcum powder lawsuit case review through Lawsuit Center.",
     "url": "https://lawsuit.center/talcum-powder-case-review",
     "datePublished": "2026-04-11",
-    "dateModified": "2026-11-26",
+    "dateModified": "2026-12-13",
     "author": { "@type": "Person", "name": "David Meldofsky", "jobTitle": "Attorney", "url": "https://lawsuit.center/david-meldofsky" },
     "publisher": {
       "@type": "Organization",
@@ -122,6 +122,7 @@
   .form{display:flex;flex-direction:column;gap:18px;}
   .form label.field-label{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--ink);margin-bottom:4px;display:block;}
   .form .field{display:flex;flex-direction:column;gap:6px;}
+.field[hidden]{display:none;}
   .form input[type="text"],.form input[type="email"],.form input[type="tel"],.form select,.form textarea{
     width:100%;padding:14px 16px;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:10px;
     color:var(--ink);font:inherit;font-size:16px;transition:border-color .2s var(--ease),background .2s var(--ease);
@@ -557,7 +558,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
     <div class="actions">
       <a href="#case-review-form" class="btn btn--amber btn--lg">Skip to Form ↓</a>
     </div>
-    <p class="meta">Published <time datetime="2026-04-11">April 11, 2026</time> &middot; Updated <time datetime="2026-11-26">November 26, 2026</time>.</p>
+    <p class="meta">Published <time datetime="2026-04-11">April 11, 2026</time> &middot; Updated <time datetime="2026-12-13">December 13, 2026</time>.</p>
     <p class="meta">
       Free initial review · No obligation · No attorney-client relationship is formed by submitting this form.
     </p>
@@ -656,10 +657,18 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
     </div>
 
     <div class="field">
-      <label for="diagnosis-year" class="field-label">Approximate year of ovarian cancer diagnosis (if applicable)</label>
+      <label for="diagnosis-year" class="field-label">Approximate year of cancer diagnosis (if applicable)</label>
       <input type="text" id="diagnosis-year" name="diagnosis-year" placeholder="e.g. 2021" aria-describedby="diagnosis-note" />
       <p id="diagnosis-note" class="form-note">
         Diagnosis year matters because state filing deadlines may be tied to when the injury was discovered.
+      </p>
+    </div>
+
+    <div class="field" id="death-year-field" hidden>
+      <label for="death-year" class="field-label">Approximate year of death</label>
+      <input type="text" id="death-year" name="death-year" inputmode="numeric" maxlength="4" placeholder="e.g. 2022" aria-describedby="death-year-note" />
+      <p id="death-year-note" class="form-note">
+        Enter the year only. A close guess is fine. For a family member's claim, the filing deadline may run from the date of death.
       </p>
     </div>
 
@@ -667,7 +676,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
       <label for="summary" class="field-label">Briefly describe what happened</label>
       <p id="summary-note" class="form-note">
         Which talc product was used? Was there surgery, chemotherapy, or ongoing treatment?
-        A few sentences are enough.
+        If a family member died, what was the cause of death? A few sentences are enough.
       </p>
       <textarea id="summary" name="summary" rows="7" aria-describedby="summary-note summary-warning" required></textarea>
       <p id="summary-warning" class="form-note">
@@ -940,6 +949,46 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
       });
     }
   });
+</script>
+
+<script>
+  // Year of death: shown and required only when "Loved One Died" is chosen.
+  // Without JavaScript the field stays hidden and optional, so it never blocks a submit.
+  // It syncs again just after DOMContentLoaded, once the ?exposure= prefill and the
+  // saved answers form-steps.js restores have run, since neither fires a change event.
+  (function () {
+    var situation = document.getElementById("exposure-type");
+    var wrap = document.getElementById("death-year-field");
+    var year = document.getElementById("death-year");
+    if (!situation || !wrap || !year) return;
+    var maxYear = new Date().getFullYear();
+
+    function checkYear() {
+      var v = year.value.trim();
+      var n = parseInt(v, 10);
+      if (year.required && !/^[0-9]{4}$/.test(v)) {
+        year.setCustomValidity("Enter the 4-digit year your family member died.");
+      } else if (year.required && (n < 1970 || n > maxYear)) {
+        year.setCustomValidity("Enter a year from 1970 to " + maxYear + ".");
+      } else {
+        year.setCustomValidity("");
+      }
+    }
+
+    function sync() {
+      var show = situation.value === "Loved One Died";
+      wrap.hidden = !show;
+      year.required = show;
+      year.disabled = !show;
+      if (!show) year.value = "";
+      checkYear();
+    }
+
+    situation.addEventListener("change", sync);
+    year.addEventListener("input", checkYear);
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(sync, 0); });
+    sync();
+  })();
 </script>
 
 <script src="form-validation.js"></script>

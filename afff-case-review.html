@@ -887,6 +887,8 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
 <script>
   // Year diagnosed: shown and required only when a diagnosis is chosen.
   // Without JavaScript the field stays hidden and optional, so it never blocks a submit.
+  // It syncs again just after DOMContentLoaded, once form-steps.js has restored a
+  // returning visitor's saved answers, since that restore fires no change event.
   (function () {
     var diagnosis = document.getElementById("diagnosis");
     var wrap = document.getElementById("diagnosis-year-field");
@@ -917,6 +919,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
 
     diagnosis.addEventListener("change", sync);
     year.addEventListener("input", checkYear);
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(sync, 0); });
     sync();
   })();
 
@@ -941,6 +944,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
     }
 
     diagnosis.addEventListener("change", sync);
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(sync, 0); });
     sync();
 
     if (form) {
