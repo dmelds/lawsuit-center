@@ -111,6 +111,10 @@
       desc: "Allegedly defective, mislabeled, contaminated, or unsafe consumer products and recalls.",
       keywords: "consumer product defective recall mislabeled unsafe lawsuit lawsuits claim claims case review free case review sue" },
 
+    { url: "airtag-case-review", title: "AirTag Stalking Case Review", tag: "Case Review", category: "Products & Food",
+      desc: "Someone used an Apple AirTag to track you or your child: a partner or ex, a stranger, or a tag found moving with you.",
+      keywords: "apple airtag lawsuit airtag stalking tracking tracker found moving with you ex partner domestic violence MDL 3199 lawsuit lawsuits claim claims case review free case review sue" },
+
     { url: "processed-food-case-review", title: "Processed Food Case Review", tag: "Case Review", category: "Products & Food",
       desc: "Childhood-onset Type 2 diabetes, NAFLD, or metabolic conditions from ultra-processed food.",
       keywords: "processed food ultra-processed type 2 diabetes nafld fatty liver childhood obesity sugar lawsuit lawsuits claim claims case review free case review sue" },
