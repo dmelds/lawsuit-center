@@ -20,6 +20,8 @@
 # covers that case (two Informer pages link it).
 /case-filings/gourley-v-openai-complaint.pdf
   Link: <https://lawsuit.center/gourley-v-openai-lawsuit>; rel="canonical"
+/case-filings/gourley-v-openai-first-amended-complaint.pdf
+  Link: <https://lawsuit.center/gourley-v-openai-lawsuit>; rel="canonical"
 /case-filings/jean-doe-v-openai-complaint-redacted.pdf
   Link: <https://lawsuit.center/jean-doe-v-openai-lawsuit>; rel="canonical"
 /case-filings/jean-doe-v-openai-pseudonym-motion.pdf
