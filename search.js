@@ -147,6 +147,10 @@
       desc: "Hernia mesh repair surgery followed by revision surgery, chronic pain, infection, adhesion, or mesh failure.",
       keywords: "hernia mesh implant repair surgery revision removal explant chronic pain infection adhesion bowel obstruction migration bard covidien ethicon atrium mdl 2846 lawsuit lawsuits claim claims case review free case review sue" },
 
+    { url: "spinal-cord-stimulator-case-review", title: "Spinal Cord Stimulator Case Review", tag: "Case Review", category: "Drugs & Medical Devices",
+      desc: "A spinal cord stimulator that shocked or burned, damaged a nerve, failed, or had to be removed or replaced.",
+      keywords: "spinal cord stimulator spinal cord stimulators scs neurostimulator nerve stimulator back pain implant pulse generator lead migration shocks burning nerve damage paralysis infection explant removal revision surgery boston scientific wavewriter precision abbott st jude proclaim eterna nevro senza hfx medtronic intellis vanta mdl 3181 mdl 3194 mdl 3195 lawsuit lawsuits claim claims case review free case review sue" },
+
     { url: "depo-provera-case-review", title: "Depo-Provera Case Review", tag: "Case Review", category: "Drugs & Medical Devices",
       desc: "Long-term Depo-Provera use (or generic medroxyprogesterone acetate) followed by a meningioma brain tumor diagnosis.",
       keywords: "depo-provera depo provera medroxyprogesterone meningioma brain tumor birth control injection MDL 3140 lawsuit lawsuits claim claims case review free case review sue" },
