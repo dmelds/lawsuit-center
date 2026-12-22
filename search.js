@@ -151,6 +151,10 @@
       desc: "A spinal cord stimulator that shocked or burned, damaged a nerve, failed, or had to be removed or replaced.",
       keywords: "spinal cord stimulator spinal cord stimulators scs neurostimulator nerve stimulator back pain implant pulse generator lead migration shocks burning nerve damage paralysis infection explant removal revision surgery boston scientific wavewriter precision abbott st jude proclaim eterna nevro senza hfx medtronic intellis vanta mdl 3181 mdl 3194 mdl 3195 lawsuit lawsuits claim claims case review free case review sue" },
 
+    { url: "olympus-scope-case-review", title: "Olympus Scope Case Review", tag: "Case Review", category: "Drugs & Medical Devices",
+      desc: "Sepsis, a drug-resistant germ, or another serious infection after an ERCP, colonoscopy, endoscopy, or bronchoscopy, or a notice of possible exposure.",
+      keywords: "olympus scope olympus scopes olympus endoscope duodenoscope colonoscope bronchoscope endoscopy ercp colonoscopy bronchoscopy egd infection sepsis superbug cre mrsa vre c diff klebsiella e coli contaminated dirty scope tjf-q190v fujifilm fuji pentax exposure letter lawsuit lawsuits claim claims case review free case review sue" },
+
     { url: "depo-provera-case-review", title: "Depo-Provera Case Review", tag: "Case Review", category: "Drugs & Medical Devices",
       desc: "Long-term Depo-Provera use (or generic medroxyprogesterone acetate) followed by a meningioma brain tumor diagnosis.",
       keywords: "depo-provera depo provera medroxyprogesterone meningioma brain tumor birth control injection MDL 3140 lawsuit lawsuits claim claims case review free case review sue" },
