@@ -1,0 +1,73 @@
+name: Light Mode Opt-out
+
+# Stops Safari's Adaptive Dark Mode from repainting our light mode dark.
+# set_light_only.py explains the one-line change.
+#
+# Two ways it runs:
+#
+#   A push to staging         When set_light_only.py or this file lands on
+#                             staging, it applies the sweep and commits to
+#                             staging. No button to press.
+#   By hand (Actions tab)     Dry run by default; apply = true writes. The
+#                             button shows once this file is on main. Use it if
+#                             a page is ever added from an old copy.
+#
+# The commit carries [skip lastmod] [skip actions]: this is a style change with
+# no content change, so no page date and no sitemap date should move. It does
+# not carry [skip ci], because Netlify reads that token and would skip the
+# staging deploy. Put [skip lastmod] [skip actions] in the title of the
+# staging -> main pull request too.
+
+on:
+  push:
+    branches: [staging]
+    paths:
+      - 'set_light_only.py'
+      - '.github/workflows/light-only.yml'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Write changes and commit (leave false for a dry run)'
+        type: boolean
+        default: false
+      branch:
+        description: 'Branch to commit to'
+        type: string
+        default: staging
+
+permissions:
+  contents: write
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.branch || 'staging' }}
+
+      - name: Dry run
+        run: python3 set_light_only.py
+
+      - name: Apply
+        if: ${{ github.event_name == 'push' || inputs.apply }}
+        run: python3 set_light_only.py --apply
+
+      - name: Check date consistency still passes
+        if: ${{ github.event_name == 'push' || inputs.apply }}
+        run: python3 check_date_consistency.py --strict
+
+      - name: Commit
+        if: ${{ github.event_name == 'push' || inputs.apply }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git add '*.html'
+          git commit -m "Keep light mode light in Safari [skip lastmod] [skip actions]"
+          git pull --rebase
+          git push
