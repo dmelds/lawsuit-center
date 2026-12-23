@@ -149,7 +149,7 @@
 
     { url: "spinal-cord-stimulator-case-review", title: "Spinal Cord Stimulator Case Review", tag: "Case Review", category: "Drugs & Medical Devices",
       desc: "A spinal cord stimulator that shocked or burned, damaged a nerve, failed, or had to be removed or replaced.",
-      keywords: "spinal cord stimulator spinal cord stimulators scs neurostimulator nerve stimulator back pain implant pulse generator lead migration shocks burning nerve damage paralysis infection explant removal revision surgery boston scientific wavewriter precision abbott st jude proclaim eterna nevro senza hfx medtronic intellis vanta mdl 3181 mdl 3194 mdl 3195 lawsuit lawsuits claim claims case review free case review sue" },
+      keywords: "spinal cord stimulator spinal cord stimulators scs neurostimulator nerve stimulator back pain implant pulse generator lead migration shocks burning nerve damage paralysis infection side effects and problems complications explant removal revision surgery boston scientific wavewriter precision abbott st jude proclaim eterna nevro senza hfx medtronic intellis vanta mdl 3181 mdl 3194 mdl 3195 lawsuit lawsuits claim claims case review free case review sue" },
 
     { url: "olympus-scope-case-review", title: "Olympus Scope Case Review", tag: "Case Review", category: "Drugs & Medical Devices",
       desc: "Sepsis, a drug-resistant germ, or another serious infection after an ERCP, colonoscopy, endoscopy, or bronchoscopy, or a notice of possible exposure.",
