@@ -155,6 +155,10 @@
       desc: "Sepsis, a drug-resistant germ, or another serious infection after an ERCP, colonoscopy, endoscopy, or bronchoscopy, or a notice of possible exposure.",
       keywords: "olympus scope olympus scopes olympus endoscope duodenoscope colonoscope bronchoscope endoscopy ercp colonoscopy bronchoscopy egd infection sepsis superbug cre mrsa vre c diff klebsiella e coli contaminated dirty scope tjf-q190v fujifilm fuji pentax exposure letter lawsuit lawsuits claim claims case review free case review sue" },
 
+    { url: "dupixent-case-review", title: "Dupixent Case Review", tag: "Case Review", category: "Drugs & Medical Devices",
+      desc: "Cutaneous T-cell lymphoma (CTCL), mycosis fungoides, or Sezary syndrome diagnosed after using Dupixent.",
+      keywords: "dupixent dupilumab ctcl cutaneous t-cell lymphoma t cell lymphoma skin lymphoma mycosis fungoides sezary syndrome cancer eczema atopic dermatitis asthma shot injection regeneron sanofi mdl 3180 lawsuit lawsuits claim claims case review free case review sue" },
+
     { url: "depo-provera-case-review", title: "Depo-Provera Case Review", tag: "Case Review", category: "Drugs & Medical Devices",
       desc: "Long-term Depo-Provera use (or generic medroxyprogesterone acetate) followed by a meningioma brain tumor diagnosis.",
       keywords: "depo-provera depo provera medroxyprogesterone meningioma brain tumor birth control injection MDL 3140 lawsuit lawsuits claim claims case review free case review sue" },
