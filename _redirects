@@ -19,6 +19,7 @@
 /prune_off_mission.py  /404.html  404!
 /set_footer_legal.py  /404.html  404!
 /set_intake_wording.py  /404.html  404!
+/set_light_only.py  /404.html  404!
 /set_name_label.py  /404.html  404!
 /utm_sweep.py  /404.html  404!
 /netlify/*  /404.html  404!
@@ -67,6 +68,7 @@ https://www.lawsuits.center/*  https://lawsuit.center/:splat      301!
 /depo-provera-lawyers.html  /depo-provera-lawyers  301!
 /disclaimer.html  /disclaimer  301!
 /drug-injury-lawsuits.html  /drug-injury-lawsuits  301!
+/dupixent-case-review.html  /dupixent-case-review  301!
 /editorial-policy.html  /editorial-policy  301!
 /educational-review.html  /educational-review  301!
 /environmental-contamination-case-review.html  /environmental-contamination-case-review  301!
