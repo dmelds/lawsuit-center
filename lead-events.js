@@ -1,4 +1,4 @@
-/* Lawsuit Center lead events. lead_events v6.
+/* Lawsuit Center lead events. lead_events v7.
  *
  * The intake form lives here, so a completed submission is the only true
  * conversion in the two-site funnel. This script records it as generate_lead
@@ -118,6 +118,18 @@
  * leaves one field for another and then returns to the first adds reenter
  * for that field. Both go to the trace only, so GA4's form_step counts and
  * the views built on them do not change.
+ *
+ * REFUSED SENDS (v7, 12/25/26). When a visitor presses Submit with the
+ * reCAPTCHA unsolved, Netlify refuses the post and the browser loads the form
+ * page again. Through v6, fire() ran on every page that loads this file, so
+ * that reloaded form page found the stored payload and sent generate_lead for
+ * a request that never arrived (processed-food-case-review, 12/25/26). Now
+ * generate_lead is sent from a thank-you page only. Every other page that
+ * loads this file clears the payload, so a refused send cannot be counted
+ * later, when the same visitor reaches a thank-you page through the contact
+ * form. isThankYou() reads the address: any page whose file name starts with
+ * thank-you, with or without .html, in any folder. A new confirmation page
+ * needs a name that starts that way.
  *
  * Not every named form on this site is a claim. The contact form, the law firm
  * sponsorship inquiry, and the retainer review all post to the same thank-you
@@ -679,7 +691,11 @@
     }
   }
 
-  /* ---- fire: runs on any page that finds a stored payload ---- */
+  /* ---- fire: runs on a thank-you page that finds a stored payload ---- */
+  function isThankYou() {
+    return /(^|\/)thank-you[^\/]*\/?$/i.test(location.pathname);
+  }
+
   function fire() {
     var raw = read(KEY);
     if (!raw) return;
@@ -718,7 +734,9 @@
       capture(forms);
       steps(forms);
     }
-    fire();
+    /* A payload waiting on any other page belongs to a send Netlify refused. */
+    if (isThankYou()) fire();
+    else clear(KEY);
   }
 
   /* Register on DOMContentLoaded even though this script is deferred and the
