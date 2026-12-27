@@ -40,6 +40,10 @@ WARN   The body cites a scheduled date (set for, due, runs to) that is AFTER
        dateModified and has now passed. The page was right when written and the
        calendar moved past it; nothing on the page says what happened.
        Time-dependent like the calendar rule, so off under --strict.
+ERROR  The visible line gives the publish date before the update. Added
+       2026-12-27: Yahoo and Bing were printing the publish date beside the
+       result on pages edited that week. "Updated <date>" goes first.
+       add_page_dates.py --apply puts the order right.
 WARN   The <title> stamp is OLDER than the month the check is running in, even
        though the page is internally consistent. This is the case the
        dateModified comparison cannot see: a page edited in July and stamped
@@ -169,6 +173,14 @@ CITES = re.compile(
     r"(report|order|ruling|opinion|filing|letter|notice|entry|transcript|"
     r"complaint|motion|brief|decision)\b", re.I)
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
+
+
+# CENTER: the visible date line leads with the update, never the publish date.
+PUBLISHED_FIRST = re.compile(
+    r'<p class="meta">(?:(?!</p>).)*?(?:Published|Publicado)\s+<time(?:(?!</p>).)*?'
+    r'(?:Updated|Actualizado)\s+<time', re.S)
+VISIBLE_LINE = re.compile(
+    r'<p class="meta">(Updated|Actualizado|Published|Publicado) <time datetime="(20\d{2}-\d{2}-\d{2})"')
 
 
 def text(raw):
@@ -410,6 +422,23 @@ def scan(path, now_ym=None, today_ymd=None):
     if h_stamps and dm and max(h_stamps) < dm and not t_stamps:
         warnings.append(
             f"h1 stamp {label(max(h_stamps))} is older than dateModified {dm_raw}"
+        )
+
+    # The dated line in the hero answers to dateModified like any other stamp.
+    # Added 2026-12-27: openai-case-review showed October 18 after an October 26
+    # edit, and airtag-case-review showed no update at all.
+    line = VISIBLE_LINE.search(html)
+    if line and dm_full:
+        kind, ymd = line.group(1), modified_ymd(line.group(2))
+        if ymd > dm_full:
+            errors.append(f"visible {kind} date {line.group(2)} is newer than dateModified {dm_raw}")
+        elif ymd < dm_full:
+            warnings.append(f"visible line leads with {kind} {line.group(2)} but dateModified is {dm_raw}")
+
+    if PUBLISHED_FIRST.search(html):
+        errors.append(
+            "visible line gives the publish date before the update; lead with "
+            "Updated (python3 add_page_dates.py --apply reorders it)"
         )
 
     b_err, b_warn = body_dates(html, dm_full, today_ymd)
