@@ -7,7 +7,9 @@ What it does, per HTML page:
      them in a <style> block in <head>, wrapped in marker comments.
   2. Replaces the render-blocking <link rel="stylesheet" href="style.css">
      with an async preload-swap loader (+ <noscript> fallback).
-  3. Standardizes font preloads (Fraunces 500 + IBM Plex Sans 400).
+  3. Standardizes font preloads (Fraunces 500 and 400 + IBM Plex Sans 400).
+     Fraunces 400 draws the <em> in each headline. Without its preload it
+     lands last, the headline re-wraps, and the page below it jumps.
 Plus:
   4. Injects explicit width/height attributes on local <img> tags that
      lack them (reads actual PNG/JPEG dimensions; zero dependencies).
@@ -131,6 +133,7 @@ def build_head_block(critical: str) -> str:
     return f"""{MARK_START}
 <style id="critical-css">{critical}</style>
 <link rel="preload" href="/fonts/fraunces-v38-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/fraunces-v38-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-sans-v23-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="/style.css"></noscript>
