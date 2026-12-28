@@ -1,4 +1,4 @@
-/* Lawsuit Center lead events. lead_events v7.
+/* Lawsuit Center lead events. lead_events v8.
  *
  * The intake form lives here, so a completed submission is the only true
  * conversion in the two-site funnel. This script records it as generate_lead
@@ -130,6 +130,13 @@
  * form. isThankYou() reads the address: any page whose file name starts with
  * thank-you, with or without .html, in any folder. A new confirmation page
  * needs a name that starts that way.
+ *
+ * HELD FOR THE RECAPTCHA (v8, 12/28/26). form-validation.js now holds Submit
+ * while the reCAPTCHA is unsolved or has not loaded, so Netlify no longer gets
+ * a post it will refuse. That press is reported as submit_blocked on field
+ * "recaptcha", with step_error recaptcha_unsolved or recaptcha_not_loaded. A
+ * submit_sent with step_recaptcha "not_loaded" can still happen: the third
+ * press on a box that never loaded is let through.
  *
  * Not every named form on this site is a claim. The contact form, the law firm
  * sponsorship inquiry, and the retainer review all post to the same thank-you
@@ -599,8 +606,12 @@
           names.push(name);
           if (!first) first = bad[i];
         }
+        /* Every field passed and form-validation.js held the press for the
+           reCAPTCHA. */
+        var box = first ? "" : form.getAttribute("data-lc-recaptcha");
+        if (box) names.push("recaptcha");
         send("submit_blocked", names[0] || "submit", {
-          step_error: first ? ruleFor(first) : "validation",
+          step_error: first ? ruleFor(first) : (box ? "recaptcha_" + box : "validation"),
           step_fields: names.join(",").slice(0, 100),
           step_attempt: attempts,
           step_filled: filledCount(),
