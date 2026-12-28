@@ -57,7 +57,7 @@
     "description": "Request a pesticide exposure case review through Lawsuit Center.",
     "url": "https://lawsuit.center/pesticide-case-review",
     "datePublished": "2026-04-11",
-    "dateModified": "2026-11-11",
+    "dateModified": "2026-12-28",
     "author": { "@type": "Person", "name": "David Meldofsky", "jobTitle": "Attorney", "url": "https://lawsuit.center/david-meldofsky" },
     "publisher": {
       "@type": "Organization",
@@ -126,6 +126,7 @@
   .form{display:flex;flex-direction:column;gap:18px;}
   .form label.field-label{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--ink);margin-bottom:4px;display:block;}
   .form .field{display:flex;flex-direction:column;gap:6px;}
+  .form .field[hidden]{display:none;}
   .form input[type="text"],.form input[type="email"],.form input[type="tel"],.form select,.form textarea{
     width:100%;padding:14px 16px;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:10px;
     color:var(--ink);font:inherit;font-size:16px;transition:border-color .2s var(--ease),background .2s var(--ease);
@@ -589,7 +590,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
     <div class="actions">
       <a href="#case-review-form" class="btn btn--amber btn--lg">Skip to Form ↓</a>
     </div>
-    <p class="meta">Updated <time datetime="2026-11-11">November 11, 2026</time> &middot; Published <time datetime="2026-04-11">April 11, 2026</time>.</p>
+    <p class="meta">Updated <time datetime="2026-12-28">December 28, 2026</time> &middot; Published <time datetime="2026-04-11">April 11, 2026</time>.</p>
     <p class="meta">
       Free initial review · No obligation · No attorney-client relationship is formed by submitting this form.
     </p>
@@ -687,6 +688,40 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
         </div>
 
         <div class="field">
+          <label for="diagnosis" class="field-label">Diagnosis</label>
+          <select id="diagnosis" name="diagnosis" aria-describedby="diagnosis-note" required>
+            <option value="">Select a diagnosis</option>
+            <option value="Non-Hodgkin lymphoma">Non-Hodgkin lymphoma (includes CLL, B-cell and T-cell lymphoma)</option>
+            <option value="Parkinson's disease">Parkinson's disease</option>
+            <option value="Leukemia">Leukemia (not CLL)</option>
+            <option value="Multiple myeloma">Multiple myeloma</option>
+            <option value="Other cancer">Other cancer</option>
+            <option value="Other neurological condition">Other neurological condition</option>
+            <option value="Other condition">Other condition</option>
+            <option value="No diagnosis yet">No diagnosis yet</option>
+          </select>
+          <p id="diagnosis-note" class="form-note">Choose what a doctor diagnosed, in you or in your family member.</p>
+        </div>
+
+        <div class="field" id="diagnosis-name-field" hidden>
+          <label for="diagnosis-name" class="field-label">What is the diagnosis called?</label>
+          <input type="text" id="diagnosis-name" name="diagnosis-name" maxlength="80" placeholder="e.g. bladder cancer" aria-describedby="diagnosis-name-note" />
+          <p id="diagnosis-name-note" class="form-note">Use the name the doctor gave. Your best spelling is fine.</p>
+        </div>
+
+        <div class="field" id="diagnosis-year-field" hidden>
+          <label for="diagnosis-year" class="field-label">Year diagnosed</label>
+          <input type="text" id="diagnosis-year" name="diagnosis-year" inputmode="numeric" maxlength="4" placeholder="e.g. 2019" aria-describedby="diagnosis-year-note" />
+          <p id="diagnosis-year-note" class="form-note">Enter the year only. A close guess is fine. Filing deadlines can depend on it.</p>
+        </div>
+
+        <div class="field" id="death-year-field" hidden>
+          <label for="death-year" class="field-label">Year of death</label>
+          <input type="text" id="death-year" name="death-year" inputmode="numeric" maxlength="4" placeholder="e.g. 2022" aria-describedby="death-year-note" />
+          <p id="death-year-note" class="form-note">Enter the year your family member died. A close guess is fine.</p>
+        </div>
+
+        <div class="field">
           <label for="exposure-period" class="field-label">Approximate years of exposure</label>
           <input type="text" id="exposure-period" name="exposure-period" placeholder="e.g. 1995–2015" aria-describedby="exposure-note" />
           <p id="exposure-note" class="form-note">
@@ -713,7 +748,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
         <div class="field">
           <label for="summary" class="field-label">Briefly describe what happened</label>
           <p id="summary-note" class="form-note">
-            How did the exposure happen? Was there a diagnosis, and roughly when?
+            How did the exposure happen, and how often? What treatment was needed?
             A few sentences are enough.
           </p>
           <textarea id="summary" name="summary" rows="7" aria-describedby="summary-note summary-warning" required></textarea>
@@ -912,6 +947,61 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
       });
     }
   });
+</script>
+<script>
+  // Follow-up questions on the diagnosis. Each one shows, and is required, only when it applies:
+  //   diagnosis-name  an "Other" diagnosis was chosen
+  //   diagnosis-year  any diagnosis was chosen
+  //   death-year      the situation is "Loved One Died"
+  // Without JavaScript they stay hidden and optional, so they never block a submit.
+  // They sync again just after DOMContentLoaded, once the ?situation= prefill and the
+  // answers form-steps.js restores are in place, since a restore fires no change event.
+  (function () {
+    var diagnosis = document.getElementById("diagnosis");
+    var situation = document.getElementById("exposure-type");
+    if (!diagnosis || !situation) return;
+    var maxYear = new Date().getFullYear();
+    var syncs = [];
+
+    // yearMessage is set for a year field and left out for a plain text field.
+    function follow(wrapId, inputId, applies, yearMessage) {
+      var wrap = document.getElementById(wrapId);
+      var input = document.getElementById(inputId);
+      if (!wrap || !input) return;
+
+      function check() {
+        var v = input.value.trim();
+        var n = parseInt(v, 10);
+        var message = "";
+        if (yearMessage && input.required) {
+          if (!/^[0-9]{4}$/.test(v)) message = yearMessage;
+          else if (n < 1960 || n > maxYear) message = "Enter a year from 1960 to %.".replace("%", maxYear);
+        }
+        input.setCustomValidity(message);
+      }
+
+      syncs.push(function () {
+        var show = applies();
+        wrap.hidden = !show;
+        input.required = show;
+        input.disabled = !show;
+        if (!show) input.value = "";
+        check();
+      });
+      input.addEventListener("input", check);
+    }
+
+    function syncAll() { syncs.forEach(function (sync) { sync(); }); }
+
+    follow("diagnosis-name-field", "diagnosis-name", function () { return /^Other /.test(diagnosis.value); });
+    follow("diagnosis-year-field", "diagnosis-year", function () { return diagnosis.value !== "" && diagnosis.value !== "No diagnosis yet"; }, "Enter the 4-digit year of the diagnosis.");
+    follow("death-year-field", "death-year", function () { return situation.value === "Loved One Died"; }, "Enter the 4-digit year your family member died.");
+
+    diagnosis.addEventListener("change", syncAll);
+    situation.addEventListener("change", syncAll);
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(syncAll, 0); });
+    syncAll();
+  })();
 </script>
 <script src="form-validation.js"></script>
 

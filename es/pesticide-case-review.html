@@ -58,7 +58,7 @@
     "description": "Solicite una revisión de caso por exposición a pesticidas a través de Lawsuit Center.",
     "url": "https://lawsuit.center/es/pesticide-case-review",
     "datePublished": "2026-04-11",
-    "dateModified": "2026-11-07",
+    "dateModified": "2026-12-28",
     "author": { "@type": "Person", "name": "David Meldofsky", "jobTitle": "Attorney", "url": "https://lawsuit.center/david-meldofsky" },
     "publisher": {
       "@type": "Organization",
@@ -127,6 +127,7 @@
   .form{display:flex;flex-direction:column;gap:18px;}
   .form label.field-label{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--ink);margin-bottom:4px;display:block;}
   .form .field{display:flex;flex-direction:column;gap:6px;}
+  .form .field[hidden]{display:none;}
   .form input[type="text"],.form input[type="email"],.form input[type="tel"],.form select,.form textarea{
     width:100%;padding:14px 16px;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:10px;
     color:var(--ink);font:inherit;font-size:16px;transition:border-color .2s var(--ease),background .2s var(--ease);
@@ -593,7 +594,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
       <a href="#case-review-form" class="btn btn--amber btn--lg">Ir al Formulario ↓</a>
       <a href="https://lawsuitinformer.com/pesticide-exposure-lawsuits?utm_source=lawsuitcenter&amp;utm_medium=referral&amp;utm_campaign=cross_property&amp;utm_content=pesticide-case-review" class="btn btn--ghost btn--lg">Leer la Guía Educativa (en inglés)</a>
     </div>
-    <p class="meta">Actualizado <time datetime="2026-11-07">7 de noviembre de 2026</time> &middot; Publicado <time datetime="2026-04-11">11 de abril de 2026</time>.</p>
+    <p class="meta">Actualizado <time datetime="2026-12-28">28 de diciembre de 2026</time> &middot; Publicado <time datetime="2026-04-11">11 de abril de 2026</time>.</p>
     <p class="meta">
       Revisión inicial gratuita · Sin compromiso · Enviar este formulario no crea una relación abogado-cliente.
     </p>
@@ -613,14 +614,15 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
     <span class="eyebrow section__eyebrow">A Quién Puede Ayudar Esta Página</span>
     <h2>Situaciones que las personas suelen investigar.</h2>
     <p>
-      Los reclamos por pesticidas a menudo involucran alegaciones de que la exposición prolongada a
-      herbicidas, matamalezas o químicos agrícolas contribuyó a una enfermedad grave. Dos de las
-      categorías de productos más investigadas son el paraquat (vinculado a alegaciones de enfermedad
-      de Parkinson) y Roundup (vinculado a alegaciones de linfoma no Hodgkin), pero la exposición
-      también puede involucrar otros productos, deriva de fumigaciones cercanas o uso ocupacional
-      repetido. No necesita conocer los términos legales: información básica sobre el producto, el
-      entorno de trabajo, el momento de la exposición o un diagnóstico relacionado es suficiente
-      para comenzar.
+      Los reclamos por pesticidas a menudo alegan que la exposición prolongada a herbicidas,
+      matamalezas o químicos agrícolas contribuyó a una enfermedad grave. Dos de los productos más
+      estudiados son el paraquat y Roundup. En estos reclamos, el paraquat se vincula con la
+      enfermedad de Parkinson y Roundup con el linfoma no Hodgkin. La exposición también puede venir
+      de otros productos, de fumigaciones cercanas o del uso repetido en el trabajo.
+    </p>
+    <p>
+      No necesita conocer los términos legales. Para comenzar basta con información básica sobre el
+      producto, el lugar de trabajo, las fechas de exposición o un diagnóstico relacionado.
     </p>
     <ul>
       <li>Trabajadores agrícolas, aplicadores, mezcladores o pilotos fumigadores con uso repetido de pesticidas</li>
@@ -689,11 +691,39 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
         </div>
 
         <div class="field">
+          <label for="diagnosis" class="field-label">Diagnóstico</label>
+          <select id="diagnosis" name="diagnosis" aria-describedby="diagnosis-note" required>
+            <option value="">Seleccione un diagnóstico</option>
+            <option value="Non-Hodgkin lymphoma">Linfoma no Hodgkin (incluye LLC y linfoma de células B o T)</option>
+            <option value="Parkinson's disease">Enfermedad de Parkinson</option>
+            <option value="Leukemia">Leucemia (que no sea LLC)</option>
+            <option value="Multiple myeloma">Mieloma múltiple</option>
+            <option value="Other cancer">Otro cáncer</option>
+            <option value="Other neurological condition">Otra condición neurológica</option>
+            <option value="Other condition">Otra condición</option>
+            <option value="No diagnosis yet">Aún sin diagnóstico</option>
+          </select>
+          <p id="diagnosis-note" class="form-note">Elija lo que diagnosticó un médico, a usted o a su familiar.</p>
+        </div>
+
+        <div class="field" id="diagnosis-name-field" hidden>
+          <label for="diagnosis-name" class="field-label">¿Cómo se llama el diagnóstico?</label>
+          <input type="text" id="diagnosis-name" name="diagnosis-name" maxlength="80" placeholder="p. ej. cáncer de vejiga" aria-describedby="diagnosis-name-note" />
+          <p id="diagnosis-name-note" class="form-note">Use el nombre que dio el médico. No importa si no sabe escribirlo exactamente.</p>
+        </div>
+
+        <div class="field" id="diagnosis-year-field" hidden>
+          <label for="diagnosis-year" class="field-label">Año del diagnóstico</label>
+          <input type="text" id="diagnosis-year" name="diagnosis-year" inputmode="numeric" maxlength="4" placeholder="p. ej. 2019" aria-describedby="diagnosis-year-note" />
+          <p id="diagnosis-year-note" class="form-note">Escriba solo el año. Un cálculo aproximado está bien. Los plazos para presentar un reclamo pueden depender de esa fecha.</p>
+        </div>
+
+        <div class="field">
           <label for="summary" class="field-label">Describa brevemente lo que pasó</label>
           <p id="summary-note" class="form-note">
             ¿Qué producto estuvo involucrado: paraquat, Roundup, otro herbicida o insecticida?
             ¿Dónde ocurrió la exposición: granja, trabajo de jardinería, uso residencial, deriva de un vecino?
-            ¿Recibió algún diagnóstico? Los años aproximados de exposición o uso ayudan.
+            ¿Qué tratamiento fue necesario? Los años aproximados de exposición o uso ayudan.
           </p>
           <textarea id="summary" name="summary" rows="7" aria-describedby="summary-note summary-warning" required></textarea>
           <p id="summary-warning" class="form-note">
@@ -788,9 +818,8 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
     <span class="eyebrow section__eyebrow">Después del Envío</span>
     <h2>Qué sucede después.</h2>
     <p>
-      Su información puede ser revisada para entender si se relaciona con una categoría de demanda
-      por pesticidas, un patrón de reclamos o un posible seguimiento por parte de una firma de
-      abogados.
+      Su información se usa para relacionar su solicitud con una categoría de demanda activa y con
+      una firma de abogados participante en su estado.
     </p>
     <p>
       Si parece haber una posible coincidencia, David Meldofsky refiere su solicitud a una firma de
@@ -930,6 +959,59 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
       });
     }
   });
+</script>
+<script>
+  // Follow-up questions on the diagnosis. Each one shows, and is required, only when it applies:
+  //   diagnosis-name  an "Other" diagnosis was chosen
+  //   diagnosis-year  any diagnosis was chosen
+  // Without JavaScript they stay hidden and optional, so they never block a submit.
+  // They sync again just after DOMContentLoaded, once the ?situation= prefill and the
+  // answers form-steps.js restores are in place, since a restore fires no change event.
+  (function () {
+    var diagnosis = document.getElementById("diagnosis");
+    var situation = document.getElementById("exposure-type");
+    if (!diagnosis || !situation) return;
+    var maxYear = new Date().getFullYear();
+    var syncs = [];
+
+    // yearMessage is set for a year field and left out for a plain text field.
+    function follow(wrapId, inputId, applies, yearMessage) {
+      var wrap = document.getElementById(wrapId);
+      var input = document.getElementById(inputId);
+      if (!wrap || !input) return;
+
+      function check() {
+        var v = input.value.trim();
+        var n = parseInt(v, 10);
+        var message = "";
+        if (yearMessage && input.required) {
+          if (!/^[0-9]{4}$/.test(v)) message = yearMessage;
+          else if (n < 1960 || n > maxYear) message = "Escriba un año entre 1960 y %.".replace("%", maxYear);
+        }
+        input.setCustomValidity(message);
+      }
+
+      syncs.push(function () {
+        var show = applies();
+        wrap.hidden = !show;
+        input.required = show;
+        input.disabled = !show;
+        if (!show) input.value = "";
+        check();
+      });
+      input.addEventListener("input", check);
+    }
+
+    function syncAll() { syncs.forEach(function (sync) { sync(); }); }
+
+    follow("diagnosis-name-field", "diagnosis-name", function () { return /^Other /.test(diagnosis.value); });
+    follow("diagnosis-year-field", "diagnosis-year", function () { return diagnosis.value !== "" && diagnosis.value !== "No diagnosis yet"; }, "Escriba el año del diagnóstico con 4 dígitos.");
+
+    diagnosis.addEventListener("change", syncAll);
+    situation.addEventListener("change", syncAll);
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(syncAll, 0); });
+    syncAll();
+  })();
 </script>
 <script src="form-validation.js"></script>
 
