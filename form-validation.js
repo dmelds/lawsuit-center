@@ -15,6 +15,19 @@
  *   - Sets aria-invalid on failing fields and announces a screen-reader\n *     summary via an aria-live region on blocked submits\n *   - Blocks submit if any field is invalid; valid submissions pass through
  *     untouched (Netlify forms keep working)
  *
+ * reCAPTCHA (added 12/28/26). Netlify refuses a post whose "I'm not a robot"
+ * box is not solved. It loads the form page again, the visitor sees no error
+ * and the request is lost (processed-food-case-review, 12/25/26). Submit is
+ * now held until the box is solved, with a message above the box:
+ *   - not checked, or checked and expired: asks for the box to be checked.
+ *     The message goes away by itself once it is.
+ *   - not loaded (slow connection, or Google blocked): says so and gives the
+ *     phone line and the contact page, which has no reCAPTCHA. The third press
+ *     is let through, in case the box is there and this script cannot see it.
+ * The name, email and phone checks come first. A form with no reCAPTCHA is
+ * left alone. While Submit is held the form carries data-lc-recaptcha
+ * ("unsolved" or "not_loaded"), which lead-events.js reports as the reason.
+ *
  * Install:
  *   1. Save this file at the repo root (same folder as case-review.html etc.)
  *   2. Add this line just before </body> on each case-review page:
@@ -232,6 +245,93 @@
     return { input: input, validator: validator };
   }
 
+  var RECAPTCHA_POLL_MS = 300;
+  var RECAPTCHA_LET_THROUGH = 3;
+
+  /* The box as the browser shows it. Netlify turns the page's
+     div[data-netlify-recaptcha] into .g-recaptcha when it deploys. */
+  function recaptchaBox(form) {
+    return form.querySelector(".g-recaptcha") || form.querySelector("div[data-netlify-recaptcha]");
+  }
+
+  function recaptchaState(form) {
+    if (!recaptchaBox(form)) return "none";
+    var token = form.querySelector('textarea[name="g-recaptcha-response"]');
+    if (!token) return "not_loaded";
+    return token.value ? "solved" : "unsolved";
+  }
+
+  function guardRecaptcha(form) {
+    var message = null;
+    var timer = null;
+    var missing = 0;
+
+    function clear() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      form.removeAttribute("data-lc-recaptcha");
+      if (message) message.style.display = "none";
+    }
+
+    function write(state) {
+      if (!message) {
+        message = document.createElement("p");
+        message.className = "recaptcha-error";
+        message.setAttribute("role", "alert");
+        message.setAttribute("tabindex", "-1");
+        message.style.cssText = "color:var(--ink);border-left:3px solid " + ERROR_COLOR + ";padding:2px 0 2px 12px;" +
+          "font-size:14.5px;font-weight:600;line-height:1.5;margin:0 0 12px;";
+        var box = recaptchaBox(form);
+        box.parentNode.insertBefore(message, box);
+      }
+      message.textContent = state === "unsolved"
+        ? "Please check the \"I'm not a robot\" box below, then press Submit again."
+        : "The \"I'm not a robot\" box has not loaded, and your request cannot be sent without it. Wait a few seconds, then press Submit again.";
+      if (state === "not_loaded") {
+        var call = document.createElement("a");
+        call.href = "tel:+18009569876";
+        call.textContent = "(800) 956-9876";
+        call.style.color = "inherit";
+        var page = document.createElement("a");
+        page.href = "/contact";
+        page.target = "_blank";
+        page.rel = "noopener";
+        page.textContent = "contact page";
+        page.style.color = "inherit";
+        [" If the box never appears, call ", call, " or use our ", page, "."].forEach(function (part) {
+          message.appendChild(typeof part === "string" ? document.createTextNode(part) : part);
+        });
+      }
+      message.style.display = "block";
+    }
+
+    /* True when this press may go out. */
+    return function () {
+      var state = recaptchaState(form);
+      if (state === "none" || state === "solved") { clear(); return true; }
+      if (state === "not_loaded") {
+        missing += 1;
+        if (missing >= RECAPTCHA_LET_THROUGH) { clear(); return true; }
+      }
+      form.setAttribute("data-lc-recaptcha", state);
+      write(state);
+      if (message.scrollIntoView) message.scrollIntoView({ block: "center" });
+      message.focus({ preventScroll: true });
+      if (!timer) {
+        timer = setInterval(function () {
+          var now = recaptchaState(form);
+          if (now === "solved") { clear(); return; }
+          /* The box turned up late: ask for it to be checked instead. */
+          if (now === "unsolved" && form.getAttribute("data-lc-recaptcha") === "not_loaded") {
+            form.setAttribute("data-lc-recaptcha", "unsolved");
+            write("unsolved");
+          }
+        }, RECAPTCHA_POLL_MS);
+      }
+      return false;
+    };
+  }
+
   function init() {
     var forms = document.querySelectorAll("form.form");
     if (!forms.length) return;
@@ -242,6 +342,7 @@
         attachField(form, "email", validateEmail),
         attachField(form, "phone", validatePhone, { format: formatPhone })
       ].filter(Boolean);
+      var recaptchaOk = guardRecaptcha(form);
 
       form.addEventListener("submit", function (e) {
         var allValid = true;
@@ -265,6 +366,9 @@
             (invalidCount === 1 ? " field needs" : " fields need") +
             " attention. Please review the highlighted fields.";
           if (firstInvalid) firstInvalid.focus();
+        } else if (!recaptchaOk()) {
+          e.preventDefault();
+          liveRegion.textContent = "";
         } else {
           liveRegion.textContent = "";
         }
