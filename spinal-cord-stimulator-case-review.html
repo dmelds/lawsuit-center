@@ -55,7 +55,7 @@
     "description": "Request a spinal cord stimulator case review through Lawsuit Center.",
     "url": "https://lawsuit.center/spinal-cord-stimulator-case-review",
     "datePublished": "2026-12-21",
-    "dateModified": "2026-12-21",
+    "dateModified": "2026-12-28",
     "author": { "@type": "Person", "name": "David Meldofsky", "jobTitle": "Attorney", "url": "https://lawsuit.center/david-meldofsky" },
     "publisher": {
       "@type": "Organization",
@@ -124,6 +124,7 @@
   .form{display:flex;flex-direction:column;gap:18px;}
   .form label.field-label{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--ink);margin-bottom:4px;display:block;}
   .form .field{display:flex;flex-direction:column;gap:6px;}
+  .form .field[hidden]{display:none;}
   .form input[type="text"],.form input[type="email"],.form input[type="tel"],.form select,.form textarea{
     width:100%;padding:14px 16px;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:10px;
     color:var(--ink);font:inherit;font-size:16px;transition:border-color .2s var(--ease),background .2s var(--ease);
@@ -552,7 +553,7 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
     <div class="actions">
       <a href="#case-review-form" class="btn btn--amber btn--lg">Skip to Form ↓</a>
     </div>
-    <p class="meta">Published <time datetime="2026-12-21">December 21, 2026</time>.</p>
+    <p class="meta">Updated <time datetime="2026-12-28">December 28, 2026</time> &middot; Published <time datetime="2026-12-21">December 21, 2026</time>.</p>
     <p class="meta">
       Free initial review · No obligation · No attorney-client relationship is formed by submitting this form.
     </p>
@@ -675,8 +676,29 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
 
         <div class="field">
           <label for="problem-year" class="field-label">Year the problems started</label>
-          <input type="text" id="problem-year" name="problem-year" inputmode="numeric" maxlength="4" placeholder="e.g. 2022" aria-describedby="problem-year-note" />
-          <p id="problem-year-note" class="form-note">Enter the year only. Filing deadlines often turn on this date.</p>
+          <input type="text" id="problem-year" name="problem-year" inputmode="numeric" maxlength="4" placeholder="e.g. 2022" aria-describedby="problem-year-note" required />
+          <p id="problem-year-note" class="form-note">Enter the year only. A close guess is fine. Filing deadlines often turn on this date.</p>
+        </div>
+
+        <div class="field">
+          <label for="diagnosis" class="field-label">What did a doctor say was wrong?</label>
+          <select id="diagnosis" name="diagnosis" aria-describedby="diagnosis-note" required>
+            <option value="">Choose the closest fit</option>
+            <option value="Nerve or spinal cord injury">Nerve damage or a spinal cord injury</option>
+            <option value="Infection found by a doctor">An infection</option>
+            <option value="Lead problem">A lead (wire) that moved or broke</option>
+            <option value="Battery or device failure">A battery or device that failed</option>
+            <option value="Burn or tissue injury">A burn or tissue damage</option>
+            <option value="Other diagnosis">Something else</option>
+            <option value="No diagnosis yet">No doctor has said yet</option>
+          </select>
+          <p id="diagnosis-note" class="form-note">If there was more than one problem, choose the most serious.</p>
+        </div>
+
+        <div class="field" id="diagnosis-name-field" hidden>
+          <label for="diagnosis-name" class="field-label">What did the doctor call it?</label>
+          <input type="text" id="diagnosis-name" name="diagnosis-name" maxlength="80" placeholder="e.g. scar tissue, spinal fluid leak" aria-describedby="diagnosis-name-note" />
+          <p id="diagnosis-name-note" class="form-note">Your best spelling is fine.</p>
         </div>
 
         <div class="field">
@@ -691,6 +713,18 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
           </select>
         </div>
 
+        <div class="field" id="surgery-year-field" hidden>
+          <label for="surgery-year" class="field-label">Year of that surgery</label>
+          <input type="text" id="surgery-year" name="surgery-year" inputmode="numeric" maxlength="4" placeholder="e.g. 2024" aria-describedby="surgery-year-note" />
+          <p id="surgery-year-note" class="form-note">Enter the year only. If there were several, use the most recent one.</p>
+        </div>
+
+        <div class="field" id="death-year-field" hidden>
+          <label for="death-year" class="field-label">Year of death</label>
+          <input type="text" id="death-year" name="death-year" inputmode="numeric" maxlength="4" placeholder="e.g. 2025" aria-describedby="death-year-note" />
+          <p id="death-year-note" class="form-note">Enter the year your family member died. A close guess is fine.</p>
+        </div>
+
         <div class="field">
           <label for="has-lawyer" class="field-label">Does a lawyer already represent you in this matter?</label>
           <select id="has-lawyer" name="has-lawyer" required>
@@ -703,7 +737,8 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
         <div class="field">
           <label for="summary" class="field-label">Tell us what happened</label>
           <p id="summary-note" class="form-note">
-            Why was the stimulator put in? What changed after the surgery? What did the doctors say was wrong, and how are you doing now? Add anything else that may help us understand.
+            Why was the stimulator put in? What changed after the surgery, and how are you doing now?
+            If anything important happened in the last three years, add the month.
           </p>
           <textarea id="summary" name="summary" rows="6" aria-describedby="summary-note summary-warning" required></textarea>
           <p id="summary-warning" class="form-note">
@@ -899,6 +934,64 @@ html.theme-anim body { transition: background-color .15s ease, color .15s ease; 
       });
     }
   });
+</script>
+<script>
+  // Year checks and follow-up questions. A follow-up shows, and is required, only when it applies:
+  //   diagnosis-name  the doctor named something not on the list
+  //   surgery-year    a second surgery took the device out, or replaced or moved it
+  //   death-year      the first answer is "Wrongful Death"
+  // Without JavaScript they stay hidden and optional, so they never block a submit.
+  // They sync again just after DOMContentLoaded, once the ?situation= prefill and the
+  // answers form-steps.js restores are in place, since a restore fires no change event.
+  (function () {
+    var harm = document.getElementById("primary-harm");
+    var diagnosis = document.getElementById("diagnosis");
+    var surgery = document.getElementById("second-surgery");
+    if (!harm || !diagnosis || !surgery) return;
+    var MIN_YEAR = 1970;
+    var maxYear = new Date().getFullYear();
+    var syncs = [];
+
+    // A blank year is left to the required attribute. Only a wrong one gets a message here.
+    function yearCheck(id) {
+      var input = document.getElementById(id);
+      if (!input) return;
+      function check() {
+        var v = input.value.trim();
+        var n = parseInt(v, 10);
+        var message = "";
+        if (v && !/^[0-9]{4}$/.test(v)) message = "Enter the year as 4 digits, such as 2021.";
+        else if (v && (n < MIN_YEAR || n > maxYear)) message = "Enter a year from " + MIN_YEAR + " to " + maxYear + ".";
+        input.setCustomValidity(message);
+      }
+      input.addEventListener("input", check);
+      syncs.push(check);
+    }
+
+    function follow(wrapId, inputId, applies) {
+      var wrap = document.getElementById(wrapId);
+      var input = document.getElementById(inputId);
+      if (!wrap || !input) return;
+      syncs.push(function () {
+        var show = applies();
+        wrap.hidden = !show;
+        input.required = show;
+        input.disabled = !show;
+        if (!show) input.value = "";
+      });
+    }
+
+    function syncAll() { syncs.forEach(function (sync) { sync(); }); }
+
+    follow("diagnosis-name-field", "diagnosis-name", function () { return diagnosis.value === "Other diagnosis"; });
+    follow("surgery-year-field", "surgery-year", function () { return /^Yes/.test(surgery.value); });
+    follow("death-year-field", "death-year", function () { return harm.value === "Wrongful Death"; });
+    ["implant-year", "problem-year", "surgery-year", "death-year"].forEach(yearCheck);
+
+    [harm, diagnosis, surgery].forEach(function (select) { select.addEventListener("change", syncAll); });
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(syncAll, 0); });
+    syncAll();
+  })();
 </script>
 <script src="form-validation.js"></script>
 
